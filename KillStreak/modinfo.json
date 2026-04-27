@@ -1,0 +1,11 @@
+{
+  "type": "code",
+  "modid": "killstreak",
+  "name": "Kill Streak",
+  "authors": ["adams"],
+  "description": "Crimson momentum: co-op kill streaks with bloodlust (tiered walk/sprint and loot). Server-authoritative. SP/LAN/dedicated. All clients need the mod in MP. 1.22.0+.",
+  "version": "0.1.6",
+  "dependencies": {
+    "game": "1.22.0"
+  }
+}

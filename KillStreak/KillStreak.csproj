@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>KillStreak</AssemblyName>
+    <RootNamespace>KillStreak</RootNamespace>
+    <DefaultItemExcludes>$(DefaultItemExcludes);reflect_ds\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="VintagestoryAPI">
+      <HintPath>$(VintageStoryPath)\VintagestoryAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="PublishToModFolder" AfterTargets="Build">
+    <PropertyGroup>
+      <ModDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)'))</ModDir>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModDir)" SkipUnchangedFiles="true" />
+    <Copy
+      SourceFiles="$(TargetDir)$(TargetName).pdb"
+      DestinationFolder="$(ModDir)"
+      SkipUnchangedFiles="true"
+      Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+  </Target>
+  <Target Name="DeployToVintageStoryData" AfterTargets="PublishToModFolder" Condition="'$(OS)' == 'Windows_NT' And '$(KillStreakNoDeploy)' != 'true'">
+    <PropertyGroup>
+      <_Mods>$(UserProfile)\AppData\Roaming\VintagestoryData\Mods\KillStreak</_Mods>
+    </PropertyGroup>
+    <MakeDir Directories="$(_Mods)" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)KillStreak.dll" DestinationFolder="$(_Mods)" SkipUnchangedFiles="true" Condition="Exists('$(MSBuildThisFileDirectory)KillStreak.dll')" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)modinfo.json" DestinationFolder="$(_Mods)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)KillStreak.pdb" DestinationFolder="$(_Mods)" SkipUnchangedFiles="true" Condition="Exists('$(MSBuildThisFileDirectory)KillStreak.pdb')" />
+  </Target>
+  <Target Name="PackageForMods" AfterTargets="PublishToModFolder">
+    <PropertyGroup>
+      <_ForMods>$(MSBuildThisFileDirectory)out\ForMods\</_ForMods>
+    </PropertyGroup>
+    <MakeDir Directories="$(_ForMods)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(_ForMods)" SkipUnchangedFiles="true" Condition="Exists('$(TargetPath)')" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)modinfo.json" DestinationFolder="$(_ForMods)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
